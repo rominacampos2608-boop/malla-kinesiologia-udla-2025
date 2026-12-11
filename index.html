@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi malla · Kinesiología UDLA</title>
+<style>
+:root{--pink:#d96c9d;--deep:#a64273;--pale:#fff4f8;--soft:#fce7f0;--line:#f0ccdc;--ink:#563448;--muted:#896f7d;--green:#e1f3e7;--greenink:#28734a;--amber:#fff0dc;--amberink:#98601f;--grey:#f0edf1}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff8fb,#f8eaf1);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:34px 20px 25px;background:linear-gradient(120deg,#b94d7e,#e78db3);color:white}
+.wrap{max-width:1900px;margin:auto;padding:0 12px}
+.kicker{letter-spacing:.16em;font-size:.72rem;font-weight:800;opacity:.9}
+h1{font-size:clamp(2rem,5vw,3.3rem);margin:8px 0 4px;letter-spacing:-.04em}
+.subtitle{opacity:.95;margin:0}
+main{padding:22px 0 50px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-2px}
+.stat,.panel,.semester{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px #8c426012}
+.stat{padding:16px}.stat strong{display:block;color:var(--deep);font-size:1.7rem}.stat span{font-size:.82rem;color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0}
+input,select,button{font:inherit}
+.search{flex:1;min-width:190px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink)}
+button{border:0;border-radius:8px;padding:8px 11px;background:var(--deep);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:white;color:var(--deep);border:1px solid var(--line)}
+button:hover{filter:brightness(.97)}
+.legend{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 20px;color:var(--muted);font-size:.82rem}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:99px;font-size:.58rem;font-weight:800}
+.pill.approved{background:var(--green);color:var(--greenink)}.pill.progress{background:var(--amber);color:var(--amberink)}.pill.pending{background:var(--grey);color:#716875}.pill.locked{background:#eee9ef;color:#716875}
+.semesters{display:grid;grid-template-columns:repeat(10,minmax(145px,1fr));gap:7px;min-width:1540px}
+.semester{overflow:hidden;min-width:0;border-radius:8px;box-shadow:none}
+.semhead{padding:10px 5px;background:#c94f83;display:flex;flex-direction:column;gap:3px;justify-content:center;align-items:center;min-height:48px;text-align:center}
+.semhead h2{font-size:.78rem;margin:0;color:white;letter-spacing:.03em}
+.semhead small{color:#fff;font-size:.62rem}
+.course-approved{background:#fff9a8}.course-progress{background:#ffb45f}.course-pending{background:#fff}.course{padding:7px 5px;border:1px solid #dfd5da;margin:4px 3px 0;display:grid;gap:5px;min-height:92px;align-content:start;border-radius:2px}
+.course-top{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;align-items:center;text-align:center}
+.course h3{font-size:.68rem;line-height:1.15;margin:0;font-weight:650}
+.meta{font-size:.63rem;color:var(--muted);margin-top:2px;text-align:center}
+.course-actions button{font-size:.58rem;padding:4px 5px}.course-actions{display:flex;gap:4px;flex-wrap:wrap;align-items:center;justify-content:center}
+.course select{font-size:.61rem;padding:3px 4px;border:1px solid var(--line);border-radius:5px;background:white;color:var(--ink);max-width:100%}
+.course select:disabled{background:#f4f1f4;color:#9b9099}
+.prereq{font-size:.59rem;color:var(--muted);line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.prereq button{font-size:.72rem;padding:6px 9px}
+.note{padding:15px 17px;background:#fff;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:.84rem;line-height:1.5;margin:18px 0}
+.panel{padding:18px;margin-top:18px}.panel h2{font-size:1.05rem;margin:0 0 8px;color:var(--deep)}
+.panel p{font-size:.84rem;line-height:1.5;color:var(--muted);margin:0}
+.footer{font-size:.76rem;color:var(--muted);text-align:center;margin-top:25px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:0 10px}.semesters{grid-template-columns:repeat(10,minmax(145px,1fr));overflow:visible}.toolbar{position:relative}.semesters{padding-bottom:8px}.semester{min-width:145px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="kicker">UNIVERSIDAD DE LAS AMÉRICAS · PLAN 202510</div><h1>Mi malla universitaria 🌸</h1><p class="subtitle">Kinesiología · Jornada diurna · Seguimiento de 10 semestres</p></div></header>
+<main class="wrap">
+<section class="stats">
+ <div class="stat"><strong id="approvedCount">0</strong><span>Ramos aprobados</span></div>
+ <div class="stat"><strong id="progressCount">0</strong><span>En curso</span></div>
+ <div class="stat"><strong id="pendingCount">0</strong><span>Pendientes</span></div>
+ <div class="stat"><strong id="creditCount">0</strong><span>Créditos aprobados</span></div>
+</section>
+<div class="toolbar">
+ <input class="search" id="search" placeholder="Buscar ramo o código…" aria-label="Buscar ramo">
+ <button class="secondary" id="exportBtn">Exportar respaldo</button>
+ <button class="secondary" id="importBtn">Importar respaldo</button>
+ <input id="importFile" type="file" accept="application/json" hidden>
+ <button id="resetBtn" title="Restaurar datos iniciales">Restaurar datos</button>
+</div>
+<div class="legend">
+ <span class="pill approved">✓ Aprobado</span><span class="pill progress">◷ En curso</span><span class="pill pending">Pendiente</span><span class="pill locked">🔒 Cerrado / por configurar</span>
+</div>
+<div style="width:100%;overflow-x:auto;padding-bottom:8px"><div id="semesters" class="semesters"></div></div>
+<div class="note"><b>Cómo funciona:</b> agrega los códigos de todos los prerrequisitos oficiales de cada ramo. La asignatura se desbloquea únicamente cuando todos aparecen como <b>Aprobado</b>. Si todavía no has configurado los requisitos de un ramo de semestres posteriores, se mantiene cerrado como «Por configurar». Los prerrequisitos deben copiarse desde la malla oficial UDLA; no se han supuesto ni inventado.</div>
+<section class="panel">
+ <h2>Tu información se guarda en este navegador</h2>
+ <p>Los cambios quedan guardados localmente en el navegador y en el dispositivo donde uses la página. Usa «Exportar respaldo» para guardar una copia JSON y «Importar respaldo» para recuperarla en otro equipo.</p>
+</section>
+<p class="footer">Malla personal de seguimiento académico · No reemplaza la información oficial de UDLA.</p>
+</main>
+<script>
+const initialCourses = [{"semester": 1, "name": "INGLÉS I", "code": "LCE0016", "credits": 4, "status": "Aprobado", "grade": "6,0", "prereqs": []}, {"semester": 1, "name": "FUND. FÍSICOS MATEMÁTICOS", "code": "FIS117", "credits": 5, "status": "Aprobado", "grade": "5,2", "prereqs": []}, {"semester": 1, "name": "MORFOLOGÍA Y FUNCIÓN I", "code": "MYF101", "credits": 6, "status": "Aprobado", "grade": "4,2", "prereqs": []}, {"semester": 1, "name": "FUND. DE BIOLOGÍA CELULAR E HISTOLOGÍA", "code": "CBI102", "credits": 6, "status": "Aprobado", "grade": "4,4", "prereqs": []}, {"semester": 1, "name": "FUNDAMENTOS DE LA KINESIOLOGÍA", "code": "KIN102", "credits": 4, "status": "Aprobado", "grade": "5,7", "prereqs": []}, {"semester": 2, "name": "BIOFÍSICA", "code": "FIS401", "credits": 6, "status": "Aprobado", "grade": "4,4", "prereqs": []}, {"semester": 2, "name": "INGLÉS II", "code": "LCE0026", "credits": 4, "status": "Aprobado", "grade": "6,7", "prereqs": []}, {"semester": 2, "name": "COM. CIENTÍFICA EN SALUD", "code": "KIN208", "credits": 3, "status": "Aprobado", "grade": "5,9", "prereqs": []}, {"semester": 2, "name": "FUND. DE QUÍM. Y BIO. ÁREA SALUD", "code": "QUI203", "credits": 6, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 2, "name": "ACTIVIDAD FÍSICA Y SALUD", "code": "KIN204", "credits": 3, "status": "Aprobado", "grade": "6,0", "prereqs": []}, {"semester": 2, "name": "MORFOLOGÍA Y FUNCIÓN II", "code": "MYF201", "credits": 8, "status": "En curso", "grade": "", "prereqs": []}, {"semester": 3, "name": "FUND. DEL ACTUAR COMUNITARIO", "code": "LIC001", "credits": 3, "status": "Aprobado", "grade": "4,8", "prereqs": []}, {"semester": 3, "name": "FISIOLOGÍA GENERAL", "code": "MYF302", "credits": 6, "status": "Aprobado", "grade": "4,6", "prereqs": []}, {"semester": 3, "name": "BIOESTADÍSTICA", "code": "AES519", "credits": 6, "status": "Aprobado", "grade": "4,5", "prereqs": []}, {"semester": 3, "name": "BASES DEL MOVIMIENTO HUMANO", "code": "KIN305", "credits": 6, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 3, "name": "KINE. BASADA EN LA EVIDENCIA", "code": "KIN303", "credits": 4, "status": "Aprobado", "grade": "6,2", "prereqs": []}, {"semester": 3, "name": "FUND. FÍS. Y PSICO. CURS. VIDA I", "code": "KIN308", "credits": 5, "status": "Aprobado", "grade": "5,5", "prereqs": []}, {"semester": 4, "name": "FISIOPATOLOGÍA", "code": "KIN412", "credits": 5, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 4, "name": "FUND. ÉTICOS ACT. COMUNITARIO", "code": "LIC002", "credits": 3, "status": "En curso", "grade": "", "prereqs": []}, {"semester": 4, "name": "FISIOLOGÍA DEL EJERCICIO", "code": "KIN410", "credits": 5, "status": "En curso", "grade": "", "prereqs": []}, {"semester": 4, "name": "ANÁLISIS DEL MOVIMIENTO HUMANO", "code": "KIN591", "credits": 6, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 4, "name": "CONTROL Y APRENDIZAJE MOTOR", "code": "KIN409", "credits": 5, "status": "En curso", "grade": "", "prereqs": []}, {"semester": 4, "name": "FUND. FÍS. Y PSICO. CURS. VIDA II", "code": "KIN408", "credits": 5, "status": "En curso", "grade": "", "prereqs": []}, {"semester": 5, "name": "FUND. FARMA. EN KINESIOLOGÍA", "code": "KIN509", "credits": 5, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 5, "name": "DIS. NEUROMUSCULOESQUELÉTICA", "code": "KIN508", "credits": 6, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 5, "name": "DISFUNCIÓN CARDIORRESPIRATORIA", "code": "KIN494", "credits": 5, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 5, "name": "GEST. Y EMPR. EN SALUD", "code": "KIN600", "credits": 4, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 5, "name": "SALUD PÚBL. Y POLÍTICAS PÚBL.", "code": "LIC003", "credits": 3, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 5, "name": "PRÁCTICA INTEGRADA I", "code": "KIN610", "credits": 5, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 6, "name": "EVA. NEUROMUSCULOESQUELÉTICA", "code": "KIN607", "credits": 7, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 6, "name": "PRÁCTICA INTEGRADA II", "code": "KIN720", "credits": 5, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 6, "name": "EVALUACIÓN CARDIORRESPIRATORIA", "code": "KIN615", "credits": 5, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 6, "name": "METOD. PARTIC. E INT. COMUNI.", "code": "LIC004", "credits": 3, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 6, "name": "METOD. DE LA INVESTIGACIÓN", "code": "KIN719", "credits": 5, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 6, "name": "ERG. FACT. HUMANOS Y SALUD OCUP.", "code": "KIN803", "credits": 5, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 7, "name": "PRÁCTICA INTEGRADA III", "code": "KIN812", "credits": 6, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 7, "name": "SEMINARIO DE GRADO I", "code": "KIN001", "credits": 3, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 7, "name": "INTERVENCIÓN RESPIRATORIA", "code": "KIN721", "credits": 6, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 7, "name": "AGEN. FÍSICOS EN REHAB.", "code": "KIN811", "credits": 4, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 7, "name": "INT. NEUROMUSCULOESQUELÉTICA I", "code": "KIN723", "credits": 7, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 7, "name": "T. INTER.COMUN. INTERDIS. I", "code": "LIC005", "credits": 3, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 8, "name": "INTERVENCIÓN GERONTOGERIÁTRICA", "code": "KIN809", "credits": 4, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 8, "name": "INT. NEUROMUSCULOESQUELÉTICA II", "code": "KIN823", "credits": 7, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 8, "name": "INTERVENCIÓN CARDIOMETABÓLICA", "code": "KIN718", "credits": 7, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 8, "name": "SEMINARIO DE GRADO II", "code": "KIN817", "credits": 3, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 8, "name": "PRÁCTICA INTEGRADA IV", "code": "KIN816", "credits": 6, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 8, "name": "T. INTER.COMUN. INTERDIS. II", "code": "LIC006", "credits": 3, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 9, "name": "PRÁCTICA PROFESIONAL I", "code": "KIN916", "credits": 15, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 9, "name": "PRÁCTICA PROFESIONAL II", "code": "KIN917", "credits": 15, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 10, "name": "PRÁCTICA PROFESIONAL III", "code": "KIN016", "credits": 15, "status": "Pendiente", "grade": "", "prereqs": []}, {"semester": 10, "name": "PRÁCTICA PROFESIONAL IV", "code": "KIN017", "credits": 15, "status": "Pendiente", "grade": "", "prereqs": []}];
+let courses = load();
+function load(){try{const x=localStorage.getItem('udlaKineMalla');return x?JSON.parse(x):structuredClone(initialCourses)}catch(e){return structuredClone(initialCourses)}}
+function save(){localStorage.setItem('udlaKineMalla',JSON.stringify(courses));}
+function prereqState(c){
+ if(c.status==='Aprobado') return {ok:true,label:'Aprobado'};
+ if(c.status==='En curso') return {ok:true,label:'En curso'};
+ if(!c.prereqs || c.prereqs.length===0) return c.semester===1?{ok:true,label:'Disponible'}:{ok:false,label:'Por configurar'};
+ const missing=c.prereqs.filter(code=>{const p=courses.find(x=>x.code===code);return !p||p.status!=='Aprobado'});
+ return missing.length?{ok:false,label:'Cerrado · falta '+missing.join(', ')}:{ok:true,label:'Desbloqueado'};
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const q=document.getElementById('search').value.trim().toLowerCase();
+ const approved=courses.filter(c=>c.status==='Aprobado');
+ document.getElementById('approvedCount').textContent=approved.length;
+ document.getElementById('progressCount').textContent=courses.filter(c=>c.status==='En curso').length;
+ document.getElementById('pendingCount').textContent=courses.filter(c=>c.status==='Pendiente').length;
+ document.getElementById('creditCount').textContent=approved.reduce((a,c)=>a+c.credits,0);
+ const root=document.getElementById('semesters');root.innerHTML='';
+ for(let sem=1;sem<=10;sem++){
+  const list=courses.filter(c=>c.semester===sem && (!q || (c.name+' '+c.code).toLowerCase().includes(q)));
+  if(!list.length)continue;
+  const section=document.createElement('section');section.className='semester';
+  section.innerHTML=`<div class="semhead"><h2>SEMESTRE ${sem}</h2><small>${list.filter(c=>c.status==='Aprobado').length}/${list.length} aprobados · ${list.reduce((a,c)=>a+c.credits,0)} créditos</small></div>`;
+  list.forEach(c=>{
+   const state=prereqState(c);
+   const statusClass=c.status==='Aprobado'?'approved':c.status==='En curso'?'progress':'pending';
+   const locked=c.status==='Pendiente'&&!state.ok;
+   const prereqText=c.prereqs.length?'Prerrequisitos: '+c.prereqs.join(', '):(sem===1?'Sin prerrequisitos registrados':'Prerrequisitos no configurados');
+   const card=document.createElement('article');card.className='course '+(c.status==='Aprobado'?'course-approved':c.status==='En curso'?'course-progress':'course-pending');
+   card.innerHTML=`<div class="course-top"><div><h3>${esc(c.name)}</h3><div class="meta">${esc(c.code)} · ${c.credits} créditos${c.grade?' · Nota: '+esc(c.grade):''}</div></div><span class="pill ${statusClass}">${c.status==='Aprobado'?'✓ ':c.status==='En curso'?'◷ ':''}${esc(c.status)}</span></div>
+   <div class="course-actions"><select aria-label="Estado de ${esc(c.name)}" data-status="${esc(c.code)}" ${locked?'disabled':''}>
+    <option ${c.status==='Pendiente'?'selected':''}>Pendiente</option><option ${c.status==='En curso'?'selected':''}>En curso</option><option ${c.status==='Aprobado'?'selected':''}>Aprobado</option></select>
+    <button class="secondary" data-prereq="${esc(c.code)}">Editar prerrequisitos</button>
+    ${locked?'<span class="pill locked">🔒 '+esc(state.label)+'</span>':'<span class="pill '+(state.label==='Aprobado'?'approved':'progress')+'">'+esc(state.label)+'</span>'}
+   </div><div class="prereq">${esc(prereqText)}</div>`;
+   section.appendChild(card);
+  });
+  root.appendChild(section);
+ }
+ root.querySelectorAll('[data-status]').forEach(el=>el.addEventListener('change',e=>{
+  const c=courses.find(x=>x.code===e.target.dataset.status);if(!c)return;
+  const state=prereqState(c);
+  if(e.target.value!=='Aprobado' && e.target.value!=='En curso' && !state.ok){render();return;}
+  c.status=e.target.value;save();render();
+ }));
+ root.querySelectorAll('[data-prereq]').forEach(el=>el.addEventListener('click',()=>{
+  const c=courses.find(x=>x.code===el.dataset.prereq);if(!c)return;
+  const current=c.prereqs.join(', ');
+  const answer=prompt('Escribe los códigos de TODOS los prerrequisitos oficiales separados por coma. Si no tiene, deja vacío.\\nEjemplo: MYF101, FIS117',current);
+  if(answer===null)return;
+  c.prereqs=[...new Set(answer.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean))];
+  save();render();
+ }));
+}
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('exportBtn').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify(courses,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo_malla_kinesiologia.json';a.click();URL.revokeObjectURL(a.href);
+});
+document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const parsed=JSON.parse(await f.text());if(!Array.isArray(parsed)||!parsed.every(x=>x.code&&x.name&&x.semester)){throw Error('Formato no válido')}
+ courses=parsed;save();render();alert('Respaldo importado correctamente.');}catch(err){alert('No se pudo importar el archivo.')}
+ e.target.value='';
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+ if(confirm('¿Restaurar la malla a los datos iniciales? Se perderán los cambios guardados en este navegador.')){courses=structuredClone(initialCourses);save();render();}
+});
+render();
+</script>
+</body></html>
